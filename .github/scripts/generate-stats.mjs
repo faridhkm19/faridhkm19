@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
- * Generates a full-width, flat, GitHub-native / Swiss-grid GitHub Analytics SVG
- * in both Dark and Light themes (zero gradients, zero glow, zero colored strips).
+ * Generates flat, GitHub-native / Swiss-grid Profile SVGs using embedded
+ * Google Fonts Poppins (WOFF2 Latin Base64) so Poppins renders reliably
+ * inside GitHub README <img> tags on every device.
  *
  * Outputs (into OUTPUT_DIR, default "dist"):
+ *  - hero-dark.svg
+ *  - hero-light.svg
  *  - github-analytics-dark.svg
  *  - github-analytics-light.svg
- *
- * Uses GitHub GraphQL API first (with GH_PAT or GITHUB_TOKEN),
- * and gracefully falls back to GitHub public REST API + contribution calendar.
  */
 
 import { mkdir, writeFile } from "node:fs/promises";
@@ -50,8 +50,9 @@ const THEMES = {
     textPrimary: "#F0F6FC",
     textSecondary: "#8B949E",
     textMuted: "#7D8590",
+    textMeta: "#C9D1D9",
+    slashColor: "#484F58",
     accent: "#E26D33",
-    trackBg: "#21262D",
   },
   light: {
     bg: "#FFFFFF",
@@ -60,8 +61,9 @@ const THEMES = {
     textPrimary: "#1F2328",
     textSecondary: "#57606A",
     textMuted: "#656D76",
+    textMeta: "#1F2328",
+    slashColor: "#D0D7DE",
     accent: "#E26D33",
-    trackBg: "#EAEEF2",
   },
 };
 
@@ -82,6 +84,68 @@ function formatNumber(num) {
 
 function pluralize(count, singular, plural) {
   return `${formatNumber(count)} ${count === 1 ? singular : plural}`;
+}
+
+/**
+ * Fetches Latin subset WOFF2 files for Poppins (400, 500, 700) from Google Fonts
+ * and returns self-contained @font-face CSS rules with base64 data URIs.
+ */
+async function fetchPoppinsFontCss() {
+  if (IS_MOCK) return "";
+
+  try {
+    const cssRes = await fetch(
+      "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700&display=swap",
+      {
+        headers: {
+          "User-Agent":
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+        },
+      }
+    );
+    if (!cssRes.ok) {
+      throw new Error(`Google Fonts CSS HTTP ${cssRes.status}`);
+    }
+
+    const css = await cssRes.text();
+    const latinBlocks = [];
+    const blockRegex = /\/\*\s*latin\s*\*\/\s*@font-face\s*\{([^}]+)\}/g;
+    let match;
+
+    while ((match = blockRegex.exec(css)) !== null) {
+      const body = match[1];
+      const weightMatch = body.match(/font-weight:\s*(\d+)/);
+      const urlMatch = body.match(/url\((https:\/\/[^)]+\.woff2)\)/);
+      if (weightMatch && urlMatch) {
+        latinBlocks.push({
+          weight: weightMatch[1],
+          url: urlMatch[1],
+        });
+      }
+    }
+
+    if (latinBlocks.length === 0) {
+      throw new Error("No Latin WOFF2 blocks found in Google Fonts CSS");
+    }
+
+    const rules = await Promise.all(
+      latinBlocks.map(async ({ weight, url }) => {
+        const fontRes = await fetch(url);
+        if (!fontRes.ok) {
+          throw new Error(`Font download failed (${weight}): HTTP ${fontRes.status}`);
+        }
+        const buf = Buffer.from(await fontRes.arrayBuffer());
+        const b64 = buf.toString("base64");
+        return `@font-face{font-family:'Poppins';font-style:normal;font-weight:${weight};src:url('data:font/woff2;base64,${b64}') format('woff2');}`;
+      })
+    );
+
+    console.log(`Embedded Poppins Latin WOFF2 weights: ${latinBlocks.map((b) => b.weight).join(", ")}`);
+    return rules.join("\n      ");
+  } catch (err) {
+    console.warn(`Could not embed Poppins WOFF2 (${err.message}); falling back to system Poppins stack.`);
+    return "";
+  }
 }
 
 function computeStreaks(days) {
@@ -330,9 +394,39 @@ function getMockStats() {
   };
 }
 
-function renderDashboardSvg(stats, mode) {
+function renderHeroSvg(mode, fontFaceCss) {
+  const t = THEMES[mode];
+  const fontBlock = fontFaceCss ? `${fontFaceCss}\n      ` : "";
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="840" height="136" viewBox="0 0 840 136" fill="none" role="img" aria-label="Farid Hakim — Web Developer and UI/UX Designer">
+  <defs>
+    <style type="text/css">
+      ${fontBlock}.poppins { font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
+    </style>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="839" height="135" rx="8" fill="${t.bg}" stroke="${t.border}" stroke-width="1" />
+
+  <text x="36" y="66" class="poppins" font-size="35" font-weight="700" fill="${t.textPrimary}" letter-spacing="-0.8">Farid Hakim</text>
+  <text x="36" y="96" class="poppins" font-size="14.5" font-weight="400" fill="${t.textSecondary}">
+    Web Developer
+    <tspan fill="${t.slashColor}">  /  </tspan>
+    UI/UX Designer
+  </text>
+
+  <line x1="576" y1="28" x2="576" y2="108" stroke="${t.gridLine}" stroke-width="1" />
+
+  <text x="804" y="49" text-anchor="end" class="poppins" font-size="12.5" font-weight="500" fill="${t.textMeta}">Jakarta, Indonesia</text>
+  <text x="804" y="73" text-anchor="end" class="poppins" font-size="12.5" font-weight="500" fill="${t.accent}">faridev.vercel.app</text>
+  <text x="804" y="96" text-anchor="end" class="poppins" font-size="12" font-weight="400" fill="${t.textMuted}">@${escapeXml(USERNAME)}</text>
+</svg>
+`;
+}
+
+function renderDashboardSvg(stats, mode, fontFaceCss) {
   const t = THEMES[mode];
   const today = new Date().toISOString().slice(0, 10);
+  const fontBlock = fontFaceCss ? `${fontFaceCss}\n      ` : "";
   const langs = stats.languages.length > 0
     ? stats.languages
     : [{ name: "No data", color: t.accent, percent: 100 }];
@@ -342,7 +436,6 @@ function renderDashboardSvg(stats, mode) {
   const barWidth = 324;
   const barHeight = 7;
 
-  // Segmented language proportion bar with crisp 1.5px surface separators (GitHub-native style)
   let cursor = barX;
   const segments = langs
     .map((lang, idx) => {
@@ -357,7 +450,6 @@ function renderDashboardSvg(stats, mode) {
     })
     .join("\n");
 
-  // 2-column x 3-row language breakdown using crisp 8x8 square swatches (no circles, no strips)
   const legendItems = langs
     .map((lang, idx) => {
       const col = idx % 2;
@@ -367,8 +459,8 @@ function renderDashboardSvg(stats, mode) {
       const y = 92 + row * 34;
       const label = lang.name.length > 11 ? `${lang.name.slice(0, 10)}…` : lang.name;
       return `  <rect x="${x}" y="${y - 8.5}" width="8" height="8" rx="2" fill="${escapeXml(lang.color)}" />
-  <text x="${x + 15}" y="${y}" class="sans" font-size="12.5" font-weight="500" fill="${t.textPrimary}">${escapeXml(label)}</text>
-  <text x="${rightX}" y="${y}" text-anchor="end" class="mono" font-size="11.5" fill="${t.textMuted}">${lang.percent.toFixed(1)}%</text>`;
+  <text x="${x + 15}" y="${y}" class="poppins" font-size="12" font-weight="500" fill="${t.textPrimary}">${escapeXml(label)}</text>
+  <text x="${rightX}" y="${y}" text-anchor="end" class="poppins" font-size="11.5" font-weight="400" fill="${t.textMuted}">${lang.percent.toFixed(1)}%</text>`;
     })
     .join("\n");
 
@@ -379,43 +471,35 @@ function renderDashboardSvg(stats, mode) {
     <clipPath id="lang-bar-clip-${mode}">
       <rect x="${barX}" y="${barY}" width="${barWidth}" height="${barHeight}" rx="3.5" />
     </clipPath>
-    <style>
-      .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif; }
-      .mono { font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace; }
+    <style type="text/css">
+      ${fontBlock}.poppins { font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
     </style>
   </defs>
 
-  <!-- Flat GitHub-native outer container -->
   <rect x="0.5" y="0.5" width="839" height="215" rx="8" fill="${t.bg}" stroke="${t.border}" stroke-width="1" />
 
-  <!-- Swiss hairline interior gridlines -->
   <line x1="230" y1="1" x2="230" y2="215" stroke="${t.gridLine}" stroke-width="1" />
   <line x1="1" y1="108" x2="460" y2="108" stroke="${t.gridLine}" stroke-width="1" />
   <line x1="460" y1="1" x2="460" y2="215" stroke="${t.gridLine}" stroke-width="1" />
 
-  <!-- Cell 1 (Top-Left): Contributions (1Y) -->
-  <text x="28" y="34" class="sans" font-size="12" font-weight="500" fill="${t.textSecondary}">Contributions (1Y)</text>
-  <text x="28" y="72" class="sans" font-size="30" font-weight="700" fill="${t.textPrimary}" letter-spacing="-0.9">${escapeXml(formatNumber(stats.totalContributions))}</text>
-  <text x="28" y="92" class="mono" font-size="11" fill="${t.textMuted}">Last 12 months</text>
+  <text x="28" y="34" class="poppins" font-size="12" font-weight="500" fill="${t.textSecondary}">Contributions (1Y)</text>
+  <text x="28" y="72" class="poppins" font-size="29" font-weight="700" fill="${t.textPrimary}" letter-spacing="-0.6">${escapeXml(formatNumber(stats.totalContributions))}</text>
+  <text x="28" y="92" class="poppins" font-size="11" font-weight="400" fill="${t.textMuted}">Last 12 months</text>
 
-  <!-- Cell 2 (Top-Right): Longest Streak -->
-  <text x="258" y="34" class="sans" font-size="12" font-weight="500" fill="${t.textSecondary}">Longest Streak</text>
-  <text x="258" y="72" class="sans" font-size="30" font-weight="700" fill="${t.textPrimary}" letter-spacing="-0.9">${escapeXml(stats.longestStreak)}d</text>
-  <text x="258" y="92" class="mono" font-size="11" fill="${streakCaptionColor}">Current streak: ${escapeXml(stats.currentStreak)}d</text>
+  <text x="258" y="34" class="poppins" font-size="12" font-weight="500" fill="${t.textSecondary}">Longest Streak</text>
+  <text x="258" y="72" class="poppins" font-size="29" font-weight="700" fill="${t.textPrimary}" letter-spacing="-0.6">${escapeXml(stats.longestStreak)}d</text>
+  <text x="258" y="92" class="poppins" font-size="11" font-weight="500" fill="${streakCaptionColor}">Current streak: ${escapeXml(stats.currentStreak)}d</text>
 
-  <!-- Cell 3 (Bottom-Left): Repositories -->
-  <text x="28" y="142" class="sans" font-size="12" font-weight="500" fill="${t.textSecondary}">Repositories</text>
-  <text x="28" y="180" class="sans" font-size="30" font-weight="700" fill="${t.textPrimary}" letter-spacing="-0.9">${escapeXml(formatNumber(stats.totalRepos))}</text>
-  <text x="28" y="200" class="mono" font-size="11" fill="${t.textMuted}">${escapeXml(pluralize(stats.totalStars, "star", "stars"))} earned</text>
+  <text x="28" y="142" class="poppins" font-size="12" font-weight="500" fill="${t.textSecondary}">Repositories</text>
+  <text x="28" y="180" class="poppins" font-size="29" font-weight="700" fill="${t.textPrimary}" letter-spacing="-0.6">${escapeXml(formatNumber(stats.totalRepos))}</text>
+  <text x="28" y="200" class="poppins" font-size="11" font-weight="400" fill="${t.textMuted}">${escapeXml(pluralize(stats.totalStars, "star", "stars"))} earned</text>
 
-  <!-- Cell 4 (Bottom-Right): Pull Requests -->
-  <text x="258" y="142" class="sans" font-size="12" font-weight="500" fill="${t.textSecondary}">Pull Requests</text>
-  <text x="258" y="180" class="sans" font-size="30" font-weight="700" fill="${t.textPrimary}" letter-spacing="-0.9">${escapeXml(formatNumber(stats.totalPRs))}</text>
-  <text x="258" y="200" class="mono" font-size="11" fill="${t.textMuted}">${escapeXml(pluralize(stats.totalIssues, "issue", "issues"))} opened</text>
+  <text x="258" y="142" class="poppins" font-size="12" font-weight="500" fill="${t.textSecondary}">Pull Requests</text>
+  <text x="258" y="180" class="poppins" font-size="29" font-weight="700" fill="${t.textPrimary}" letter-spacing="-0.6">${escapeXml(formatNumber(stats.totalPRs))}</text>
+  <text x="258" y="200" class="poppins" font-size="11" font-weight="400" fill="${t.textMuted}">${escapeXml(pluralize(stats.totalIssues, "issue", "issues"))} opened</text>
 
-  <!-- Right Panel: Top Languages -->
-  <text x="488" y="34" class="sans" font-size="12" font-weight="500" fill="${t.textSecondary}">Top Languages</text>
-  <text x="812" y="34" text-anchor="end" class="mono" font-size="11" fill="${t.textMuted}">@${escapeXml(USERNAME)}</text>
+  <text x="488" y="34" class="poppins" font-size="12" font-weight="500" fill="${t.textSecondary}">Top Languages</text>
+  <text x="812" y="34" text-anchor="end" class="poppins" font-size="11" font-weight="400" fill="${t.textMuted}">@${escapeXml(USERNAME)}</text>
 
   <rect x="${barX}" y="${barY}" width="${barWidth}" height="${barHeight}" rx="3.5" fill="${t.bg}" />
   <g clip-path="url(#lang-bar-clip-${mode})">
@@ -424,8 +508,8 @@ ${segments}
 
 ${legendItems}
 
-  <text x="488" y="200" class="mono" font-size="11" fill="${t.textMuted}">Owned non-fork repos</text>
-  <text x="812" y="200" text-anchor="end" class="mono" font-size="11" fill="${t.textMuted}">${escapeXml(today)}</text>
+  <text x="488" y="200" class="poppins" font-size="11" font-weight="400" fill="${t.textMuted}">Owned non-fork repos</text>
+  <text x="812" y="200" text-anchor="end" class="poppins" font-size="11" font-weight="400" fill="${t.textMuted}">${escapeXml(today)}</text>
 </svg>
 `;
 }
@@ -460,11 +544,15 @@ async function main() {
     }
   }
 
+  const poppinsCss = await fetchPoppinsFontCss();
+
   await mkdir(OUTPUT_DIR, { recursive: true });
 
   const files = [
-    ["github-analytics-dark.svg", renderDashboardSvg(stats, "dark")],
-    ["github-analytics-light.svg", renderDashboardSvg(stats, "light")],
+    ["hero-dark.svg", renderHeroSvg("dark", poppinsCss)],
+    ["hero-light.svg", renderHeroSvg("light", poppinsCss)],
+    ["github-analytics-dark.svg", renderDashboardSvg(stats, "dark", poppinsCss)],
+    ["github-analytics-light.svg", renderDashboardSvg(stats, "light", poppinsCss)],
   ];
 
   await Promise.all(
@@ -473,7 +561,7 @@ async function main() {
     )
   );
 
-  console.log(`Generated ${files.length} full-width analytics SVGs in "${OUTPUT_DIR}" for @${USERNAME}:`, {
+  console.log(`Generated ${files.length} Poppins SVGs in "${OUTPUT_DIR}" for @${USERNAME}:`, {
     contributions: stats.totalContributions,
     longestStreak: stats.longestStreak,
     currentStreak: stats.currentStreak,
@@ -485,6 +573,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error("Failed to generate GitHub analytics SVGs:", err);
+  console.error("Failed to generate profile SVGs:", err);
   process.exit(1);
 });

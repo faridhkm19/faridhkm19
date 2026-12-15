@@ -1,9 +1,9 @@
 <p align="center">
   <a href="https://faridev.vercel.app" target="_blank" rel="noopener noreferrer">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./assets/hero-dark.svg" />
-      <source media="(prefers-color-scheme: light)" srcset="./assets/hero-light.svg" />
-      <img alt="Farid Hakim — Web Developer &amp; UI/UX Designer" src="./assets/hero-light.svg" width="100%" />
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/faridhkm19/faridhkm19/output/hero-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/faridhkm19/faridhkm19/output/hero-light.svg" />
+      <img alt="Farid Hakim — Web Developer &amp; UI/UX Designer" src="https://raw.githubusercontent.com/faridhkm19/faridhkm19/output/hero-light.svg" width="100%" />
     </picture>
   </a>
 </p>
@@ -50,9 +50,9 @@
         <code>PostgreSQL</code>
       </p>
       <p>
-        <a href="https://faridev.vercel.app/projects/kelasku" target="_blank" rel="noopener noreferrer"><strong>Portfolio ↗</strong></a>
+        <a href="https://faridev.vercel.app/projects/kelasku" target="_blank" rel="noopener noreferrer"><strong>Portfolio</strong></a>
         &nbsp;|&nbsp;
-        <a href="https://github.com/faridhkm19/Kelasku_Web" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a href="https://github.com/faridhkm19/Kelasku_Web" target="_blank" rel="noopener noreferrer">GitHub</a>
       </p>
     </td>
     <td width="33.33%" valign="top">
@@ -69,9 +69,9 @@
         <code>Supabase</code>
       </p>
       <p>
-        <a href="https://faridhakim-portofolio.vercel.app/projects/habitflow" target="_blank" rel="noopener noreferrer"><strong>Portfolio ↗</strong></a>
+        <a href="https://faridhakim-portofolio.vercel.app/projects/habitflow" target="_blank" rel="noopener noreferrer"><strong>Portfolio</strong></a>
         &nbsp;|&nbsp;
-        <a href="https://github.com/faridhkm19/habitflow" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a href="https://github.com/faridhkm19/habitflow" target="_blank" rel="noopener noreferrer">GitHub</a>
       </p>
     </td>
     <td width="33.33%" valign="top">
@@ -88,9 +88,9 @@
         <code>Maven</code>
       </p>
       <p>
-        <a href="https://faridhakim-portofolio.vercel.app/projects/sakala-pos-inventory" target="_blank" rel="noopener noreferrer"><strong>Portfolio ↗</strong></a>
+        <a href="https://faridhakim-portofolio.vercel.app/projects/sakala-pos-inventory" target="_blank" rel="noopener noreferrer"><strong>Portfolio</strong></a>
         &nbsp;|&nbsp;
-        <a href="https://github.com/faridhkm19/sakala_pos" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a href="https://github.com/faridhkm19/sakala_pos" target="_blank" rel="noopener noreferrer">GitHub</a>
       </p>
     </td>
   </tr>
