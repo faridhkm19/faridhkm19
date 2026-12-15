@@ -1,0 +1,57 @@
+name: Update GitHub Profile Assets
+
+on:
+  schedule:
+    # Run daily at 00:00 UTC (07:00 WIB)
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: update-profile-assets
+  cancel-in-progress: true
+
+jobs:
+  build-and-publish:
+    name: Generate Pac-Man & GitHub Stats SVGs
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Generate Pac-Man contribution graph SVGs
+        uses: abozanona/pacman-contribution-graph@main
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          games: "pacman"
+          hide_month_labels: "false"
+
+      - name: Generate GitHub Analytics SVGs (Dark & Light)
+        run: node .github/scripts/generate-stats.mjs
+        env:
+          GITHUB_USERNAME: ${{ github.repository_owner }}
+          GITHUB_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
+          OUTPUT_DIR: dist
+
+      - name: Verify generated SVG outputs
+        run: ls -la dist
+
+      - name: Publish SVGs to output branch
+        uses: crazy-max/ghaction-github-pages@v4
+        with:
+          target_branch: output
+          build_dir: dist
+          commit_message: "chore: refresh profile stats and pacman graph"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
