@@ -119,7 +119,3 @@
     <img alt="Pac-Man Contribution Graph" src="https://raw.githubusercontent.com/faridhkm19/faridhkm19/output/pacman-contribution-graph.svg" width="100%" />
   </picture>
 </p>
-
-<p align="center">
-  <sub>Designed for clarity &amp; craft | Synced daily via GitHub Actions | <a href="https://faridev.vercel.app">faridev.vercel.app</a></sub>
-</p>
