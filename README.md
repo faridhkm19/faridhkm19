@@ -69,18 +69,18 @@
         <code>Supabase</code>
       </p>
       <p>
-        <a href="https://faridhakim-portofolio.vercel.app/projects/habitflow" target="_blank" rel="noopener noreferrer"><strong>Portfolio</strong></a>
+        <a href="https://faridev.vercel.app/projects/habitflow" target="_blank" rel="noopener noreferrer"><strong>Portfolio</strong></a>
         &nbsp;|&nbsp;
         <a href="https://github.com/faridhkm19/habitflow" target="_blank" rel="noopener noreferrer">GitHub</a>
       </p>
     </td>
     <td width="33.33%" valign="top">
-      <a href="https://faridhakim-portofolio.vercel.app/projects/sakala-pos-inventory" target="_blank" rel="noopener noreferrer">
+      <a href="https://faridev.vercel.app/projects/sakala-pos-inventory" target="_blank" rel="noopener noreferrer">
         <img src="./github-profile-thumbnails/sakala-pos-thumbnail.webp" alt="Sakala POS &amp; Inventory Preview" width="100%" />
       </a>
       <br /><br />
       <sub>03 / DESKTOP APP</sub>
-      <h4><a href="https://faridhakim-portofolio.vercel.app/projects/sakala-pos-inventory" target="_blank" rel="noopener noreferrer">Sakala POS &amp; Inventory</a></h4>
+      <h4><a href="https://faridev.vercel.app/projects/sakala-pos-inventory" target="_blank" rel="noopener noreferrer">Sakala POS &amp; Inventory</a></h4>
       <p>
         <code>Java 17+</code>
         <code>JavaFX 21</code>
@@ -88,7 +88,7 @@
         <code>Maven</code>
       </p>
       <p>
-        <a href="https://faridhakim-portofolio.vercel.app/projects/sakala-pos-inventory" target="_blank" rel="noopener noreferrer"><strong>Portfolio</strong></a>
+        <a href="https://faridev.vercel.app/projects/sakala-pos-inventory" target="_blank" rel="noopener noreferrer"><strong>Portfolio</strong></a>
         &nbsp;|&nbsp;
         <a href="https://github.com/faridhkm19/sakala_pos" target="_blank" rel="noopener noreferrer">GitHub</a>
       </p>
