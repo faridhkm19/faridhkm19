@@ -16,7 +16,7 @@
 
   <line x1="576" y1="28" x2="576" y2="108" stroke="#EAEEF2" stroke-width="1" />
 
-  <text x="804" y="49" text-anchor="end" class="poppins" font-size="12.5" font-weight="500" fill="#1F2328">Jakarta, Indonesia</text>
+  <text x="804" y="49" text-anchor="end" class="poppins" font-size="12.5" font-weight="500" fill="#1F2328">Indonesia</text>
   <text x="804" y="73" text-anchor="end" class="poppins" font-size="12.5" font-weight="500" fill="#E26D33">faridev.vercel.app</text>
   <text x="804" y="96" text-anchor="end" class="poppins" font-size="12" font-weight="400" fill="#656D76">@faridhkm19</text>
 </svg>
