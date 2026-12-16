@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  Information Systems student and Web Developer based in <strong>Jakarta, Indonesia</strong>, focused on building fast, responsive, and reliable full-stack web applications. With a background in UI/UX and graphic design, I combine clean code with clear and consistent interfaces to turn practical ideas into usable web products.
+  Information Systems student and Web Developer based in <strong>Indonesia</strong>, focused on building fast, responsive, and reliable full-stack web applications. With a background in UI/UX and graphic design, I combine clean code with clear and consistent interfaces to turn practical ideas into usable web products.
 </p>
 
 <p align="center">
@@ -82,7 +82,7 @@
       <sub>03 / DESKTOP APP</sub>
       <h4><a href="https://faridev.vercel.app/projects/sakala-pos-inventory" target="_blank" rel="noopener noreferrer">Sakala POS &amp; Inventory</a></h4>
       <p>
-        <code>Java 17+</code>
+        <code>Java</code>
         <code>JavaFX 21</code>
         <code>MySQL 8.0</code>
         <code>Maven</code>
